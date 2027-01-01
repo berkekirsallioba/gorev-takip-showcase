@@ -2,13 +2,15 @@
 
 ### ERP-integrated task coordination for on-premises teams
 
-Görev Takip connects day-to-day work with the company and user context of an existing Wolvox ERP environment. A responsive web workspace brings assignments, deadlines, recurring work and task history together, with a Windows desktop companion for reminders.
+Görev Takip connects day-to-day work with the company and user context of an existing Wolvox ERP environment. A responsive web workspace brings assignments, subtasks, deadlines, recurring work and task history together, and reminders reach people in the browser, on their phone and on the Windows desktop.
 
 **C# / .NET 10 · ASP.NET Core · React 19 · TypeScript · Firebird · Microsoft SQL Server**
 
-![Task dashboard with synthetic operations data](assets/screenshots/dashboard-desktop.png)
+**Current version: 1.4.0 (January 2027)**
 
-> Documentation-only showcase. The images show the actual React interface rendered with synthetic API fixtures. Names, companies, tasks and metrics are fabricated for presentation. They are not customer records, production screenshots or proof of a live deployment. The application's Turkish interface is preserved.
+![Overview page with open work by person and deadline, synthetic data](assets/screenshots/dashboard-desktop.png)
+
+> Documentation-only showcase. The images show version 1.4.0 running locally on a throwaway database filled with invented data. Names, companies, tasks and metrics are fabricated for presentation; they are not customer records or production screenshots. The application's Turkish interface is preserved.
 
 ## Business Problem
 
@@ -16,67 +18,83 @@ Operational work often spans an ERP system, informal messages and individual rem
 
 ## Solution
 
-Görev Takip adds a task-oriented workspace alongside the existing ERP environment. Users work within a selected company and period, while server-side rules determine which records and actions they may access. The application manages its own task data without treating ERP business tables as general-purpose task storage.
+Görev Takip adds a task-oriented workspace alongside the existing ERP environment. Users work within a selected company and period, while server-side rules determine which records and actions they may access. The application runs on the customer's own server, keeps its own task data and does not treat ERP business tables as general-purpose task storage.
 
 ## Main Capabilities
 
 | Area | Implemented scope |
 | --- | --- |
-| Task lifecycle | Create, inspect, edit, complete, reopen, cancel and transfer tasks; optional retention of the previous assignee during transfer. |
-| Responsibility and visibility | Separate assignees and watchers, creator management and administrative views, with API-side authorization. |
-| Planning | Deadlines, optional planned starts, recurring work and calendar views for day, week and month. |
-| Operational visibility | Dashboard summaries, overdue indicators, priority/status badges, filtering, sortable task tables and personnel summaries. |
-| Collaboration | Task notes, chronological event history, attachments and company document management. |
-| Reminders | In-app reminders and a paired Windows desktop companion; mobile reminders use a compact grouped presentation. |
-| Identity and administration | ERP-aware users, application-owned accounts, MFA flows and scoped administrative actions. |
-
-These are implemented application capabilities, not a claim that every deployment combination has completed customer acceptance.
+| Task lifecycle | Create, edit, complete, reopen, cancel and transfer tasks; deleted tasks can be restored by an administrator. |
+| Subtasks | Split a task into parts with their own owner and deadline; progress is shown and the last part closes the main task. |
+| List and board | A filterable task list as the main view, with saved views; a second board view by deadline or by person, with drag and drop. |
+| Planning | Deadlines, planned starts, recurring work, task templates and a calendar by day, week and month. |
+| Responsibility and visibility | Several assignees, watchers and administrative views, with authorization enforced by the API. |
+| Year change | Earlier periods become read-only; unfinished work is carried into the new year in one guided step. |
+| Reminders | One window per event in the app, notifications on the device while the app is closed, and a Windows desktop companion as a backup. |
+| Collaboration | Notes, chronological history, attachments with in-page preview of pictures and PDF files, and company documents. |
+| Reporting | Open work by person and deadline, and a completion report with spreadsheet export. |
+| Identity and administration | ERP-aware users, administrators chosen during setup and a phone code as second factor for administrators. |
+| Installation | One setup for a new installation, update, repair and removal, with a check that the chosen database fits. |
 
 ## Application Preview
 
-### Task workspace
+### Task list
 
-Filtering, responsibility, due dates and row-level actions remain visible in the operational table. Completed and overdue work have distinct visual states.
+Filtering, responsibility, due dates and row-level actions stay visible. Late work, work due today and partly finished work are easy to tell apart.
 
-![Task workspace with synthetic tasks and status indicators](assets/screenshots/tasks-desktop.png)
+![Task list with late, due and partly finished synthetic tasks](assets/screenshots/tasks-desktop.png)
 
-### Task history
+### Board
 
-The task detail dialog retains a chronological record of changes and notes. This capture focuses on its history section.
+The same tasks arranged by deadline. Moving a card asks for the new date; the board can also be arranged by person.
 
-![Task detail and chronological history using fabricated events](assets/screenshots/task-detail-desktop.png)
+![Board of synthetic tasks in columns from late to recently finished](assets/screenshots/board-desktop.png)
 
-### Calendar planning
+### Task with subtasks
 
-The calendar provides an alternative entry point to the same task workflow rather than a separate task system.
+Each part has its own owner, deadline and state, next to the notes and the history of the task.
 
-![Monthly calendar with synthetic scheduled tasks](assets/screenshots/calendar-desktop.png)
+![Task page with four subtasks, notes and history using invented events](assets/screenshots/task-detail-desktop.png)
 
-### Mobile workspace
+### Calendar
 
-The mobile layout presents task information as cards while retaining filters and authorized actions.
+The calendar is another way into the same tasks; subtasks appear on their own due day.
 
-<img src="assets/screenshots/tasks-mobile.png" alt="Actual mobile task interface with synthetic data" width="390" />
+![Monthly calendar with synthetic tasks](assets/screenshots/calendar-desktop.png)
+
+### Reminders
+
+A single window per event. New work, approaching deadlines and late work each have their own look.
+
+![Window in the lower right corner announcing a newly assigned synthetic task](assets/screenshots/reminder-desktop.png)
+
+### Performance report
+
+![Completion report by person with invented figures](assets/screenshots/performance-desktop.png)
+
+### On a phone
+
+<img src="assets/screenshots/tasks-mobile.png" alt="Task list on a phone-sized screen with synthetic data" width="340" /> <img src="assets/screenshots/board-mobile.png" alt="Board on a phone-sized screen with synthetic data" width="340" />
 
 ## Technology Stack
 
 | Layer | Technologies used |
 | --- | --- |
-| Backend | C#, .NET 10, ASP.NET Core, ADO.NET/provider-specific SQL access |
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS, React Router |
-| State and forms | TanStack Query, React Hook Form, Zod |
-| Databases and integration | Firebird and Microsoft SQL Server providers; Wolvox ERP integration |
-| Windows components | Windows Service hosting, native setup tooling and a desktop reminder companion |
-| Testing | xUnit, integration/security fixtures, Playwright, Chromium and WebKit checks |
-| Development quality | ESLint, Prettier and controlled build/release verification |
+| Backend | C#, .NET 10, ASP.NET Core, ADO.NET with provider-specific SQL |
+| Frontend | React 19, TypeScript, Vite, React Router, TanStack Query, the product's own design system |
+| Databases and integration | Firebird and Microsoft SQL Server; Wolvox ERP integration |
+| Notifications | Web Push with a service worker, and a Windows desktop companion |
+| Windows components | Windows Service hosting and a native setup program |
+| Testing | xUnit, architecture tests, Vitest, Playwright, accessibility checks |
+| Development quality | Pinned tools and packages, ESLint, secret scanning, automated checks on every push, installation trials on clean Windows machines |
 
 ## High-Level Architecture
 
-- **Web client:** task screens, forms, dashboards and responsive calendar views. Query state is scoped to the selected user and company.
-- **ASP.NET Core application:** authenticates requests, applies company/task authorization, coordinates task workflows and handles protected file access.
+- **Web client:** task screens, forms, board, calendar and reports. Query state is scoped to the selected user, company and period.
+- **ASP.NET Core application:** authenticates requests, applies company and task authorization, coordinates task workflows and handles protected file access.
 - **Database providers:** adapt access to the existing Firebird or SQL Server environment and application-owned task storage.
-- **Windows companion:** communicates with the application for paired desktop reminders without putting database credentials on client PCs.
-- **Setup and maintenance:** separate server/client distribution paths and controlled installation, upgrade and recovery workflows.
+- **Windows companion:** shows desktop reminders without putting database credentials on client PCs.
+- **Setup and maintenance:** controlled installation, update, repair and recovery.
 
 This intentionally omits private schemas, queries, endpoints, infrastructure addresses and deployment configuration.
 
@@ -84,27 +102,31 @@ This intentionally omits private schemas, queries, endpoints, infrastructure add
 
 ### Preserving the ERP boundary
 
-The application must fit an existing business environment, not replace it. Company/period context and ERP identities have to coexist with application-owned records and account flows. Read-only historical periods and explicit integration boundaries are part of that design.
+The application must fit an existing business environment, not replace it. Company and period context and ERP identities have to coexist with application-owned records. Read-only historical periods and explicit integration boundaries are part of that design.
+
+### One behaviour on two database engines
+
+Firebird and SQL Server differ in locking, text comparison and query planning. The same rules, including Turkish letter handling and concurrent changes, are tested on both.
 
 ### Keeping authorization consistent across views
 
-Task lists, calendar panels, file access and administrative screens must agree on who can see or change a record. Frontend controls guide the user, but the API remains the authority; a hidden button is not an access-control mechanism.
+Lists, board, calendar, file access and administrative screens must agree on who can see or change a record. Frontend controls guide the user, but the API remains the authority; a hidden button is not an access-control mechanism.
 
-### Maintaining workflow history through reassignment
+### Reminding without becoming noise
 
-Completion, reopening, transfer, watchers and recurrence interact with visibility and reminders. The implementation retains task context and history rather than creating disconnected experiences for each screen.
+Browser, phone and desktop could each announce the same event. Deliveries are coordinated by the server so that one event leads to one window, and everything less urgent stays in the notification list.
 
 ### Treating installation as part of the product
 
-On-premises delivery includes service identity, protected configuration, certificate validation, database compatibility, upgrade integrity and recovery. A successful build is not treated as evidence of a successful customer installation.
+On-premises delivery includes service identity, protected configuration, certificate validation, database compatibility, backup before an update and recovery when a step fails. A successful build is not treated as evidence of a successful installation.
 
 ## Development Status
 
-**Release-candidate engineering; production deployment approval pending.**
+**Version 1.4.0 is released and installed.**
 
-Project records identify a release candidate with local synthetic Windows installation/upgrade acceptance and automated regression evidence. This portfolio preparation did not rerun that complete release suite. It separately built the frontend into a temporary preview and captured the images above with Playwright.
+It has been installed without problems on two separate servers, one with Microsoft SQL Server and one with Firebird. Before that, installation, update, repair and removal were tried for both databases on clean Windows machines with invented data.
 
-Target-server validation, customer-environment acceptance, trusted SQL Server TLS verification where applicable, independent security review and signing remain separate release gates. No production-readiness, customer-adoption, performance or security-certification claim is made here.
+This page makes no claim about customer identity, number of users or performance. Version 1.4.0 has not had an external security audit, and its setup program does not carry a commercial code-signing certificate.
 
 ## Privacy and Source Code
 
